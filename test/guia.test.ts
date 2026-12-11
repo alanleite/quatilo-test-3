@@ -49,6 +49,50 @@ test("o rodapé traz o aviso de que o guia não substitui a orientação do méd
   );
 });
 
+test("a página cobre apenas o Monjaro, sem citar nenhum outro medicamento", () => {
+  const texto = pagina().replace(/<[^>]+>/g, " ");
+  expect(texto).toContain("Monjaro");
+  for (const outroMedicamento of [
+    "Ozempic",
+    "Wegovy",
+    "Mounjaro",
+    "Zepbound",
+    "Saxenda",
+    "Rybelsus",
+    "Trulicity",
+    "Victoza",
+    "Byetta",
+    "Bydureon",
+    "Xultophy",
+    "Soliqua",
+    "Forxiga",
+    "Xigduo",
+    "Januvia",
+    "Glucophage",
+    "Semaglutida",
+    "Dulaglutida",
+    "Liraglutida",
+    "Tirzepatida",
+  ]) {
+    expect(texto).not.toContain(outroMedicamento);
+  }
+});
+
+test("a página não cria canal de atendimento para dúvidas sobre o medicamento", () => {
+  const conteudo = pagina();
+  // Sem formulário, e-mail, telefone, WhatsApp ou chat: o guia remete à
+  // orientação do médico, não abre um canal de dúvidas.
+  expect(conteudo).not.toMatch(/<(form|input|textarea|button)\b/i);
+  expect(conteudo).not.toMatch(/(mailto:|tel:|whatsapp|type="submit")/i);
+  expect(conteudo).not.toMatch(/\bchat\b/i);
+  expect(conteudo).not.toMatch(/\bSAC\b/);
+  expect(conteudo).not.toContain("<a ");
+  const texto = conteudo.replace(/<[^>]+>/g, " ");
+  for (const convite of ["Fale conosco", "Entre em contato", "Ligue para", "Envie um e-mail", "Mande sua dúvida"]) {
+    expect(texto).not.toContain(convite);
+  }
+});
+
 test("a página é servida sob /quatilo-test-3/, então usa só caminhos relativos", () => {
   const conteudo = pagina();
   expect(conteudo).not.toMatch(new RegExp('(src|href)="/'));
